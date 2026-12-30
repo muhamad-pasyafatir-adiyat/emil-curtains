@@ -1,0 +1,7 @@
+target/
+.cache-rust/
+node_modules/
+.next/
+.env
+cadangan/
+*.tsbuildinfo

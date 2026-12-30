@@ -1,0 +1,19 @@
+name: Uji
+on: [push, pull_request]
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: ./scripts/uji-rust.sh
+      - run: npm ci && npx tsc --noEmit && npm run lint
+        working-directory: web
+      - run: node scripts/buat-env.mjs && ./scripts/bangun-wasm.sh
+      - run: docker compose up -d --build --wait db storage api
+      - name: Harga di WASM dan API sama untuk 50 kasus
+        run: node scripts/uji-harga.mjs
+      - name: Alur pesanan, survei, dan peran
+        run: set -a && . ./.env && set +a && node scripts/uji-api.mjs
+      - run: docker compose build web
